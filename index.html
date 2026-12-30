@@ -43,6 +43,16 @@ dialog{max-width:560px;border:1px solid var(--line);border-radius:10px}
 textarea{border-radius:16px;box-shadow:0 4px 16px #0000000f}
 #send{border-radius:16px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.orb-think,#send.orb-stop{border-radius:50%;position:relative;overflow:hidden}
+.wait{display:flex;align-items:center;gap:12px;color:var(--soft)}
+.orb-think{width:40px;height:40px;flex:none;background:#0a0a0a;box-shadow:0 0 14px #0003}
+.orb-think::before{content:"";position:absolute;inset:-50%;background:repeating-linear-gradient(0deg,#0000 0 6px,#fff 9px 11px,#0000 14px 18px);filter:blur(2px);animation:spin 3s linear infinite}
+.orb-think::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 12px 5px #000}
+#send.orb-stop{min-width:52px;width:52px;height:52px;border:0;background:#c8d8f0}
+.orb-stop::before{content:"";position:absolute;inset:-25%;background:radial-gradient(circle at 30% 30%,#1d2c44 0 14%,#0000 34%),radial-gradient(circle at 72% 65%,#24344f 0 12%,#0000 32%),radial-gradient(circle at 35% 75%,#8a5a3077 0 6%,#0000 24%),#c8d8f0;animation:spin 4s linear infinite}
+.orb-stop::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(#111,#111) center/13px 13px no-repeat;box-shadow:inset 0 0 8px 3px #e4efff}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.orb-think::before,.orb-stop::before{animation:none}}
 </style>
 </head>
 <body>
@@ -60,13 +70,14 @@ textarea{border-radius:16px;box-shadow:0 4px 16px #0000000f}
 </main>
 <dialog id="dlg">
 <h1>Settings</h1>
+<p><label>AI model <select id="mode"><option value="balanced">Balanced (better answers)</option><option value="lite">Lite (smaller download, weaker)</option></select></label></p>
 <p><button type="button" id="wipe">Delete all chats</button></p>
 <h2>Privacy Policy</h2>
 <p>Your messages are processed by an AI model on your own device and are not sent to us. Chats are saved in this browser's local storage, not tied to your IP address, and we cannot see them. We set no cookies and use no ads or analytics. Use "Delete this chat" to remove one, or clear site data to remove all. Anyone using this browser can read saved chats.</p>
 <p>The AI software and model download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p>
 <h2>Terms of Service</h2>
 <p>Free to use, provided as is with no warranty. Answers may be false or harmful and are not medical, legal or financial advice. Safety filters are basic and can miss things. Do not use Quillomi to break the law or harm others. If you are under 18, use it with a parent or guardian's permission. To the extent the law allows, the maker is not liable for loss from using it.</p>
-<p>The model is Qwen3 0.6B, used under the Apache 2.0 license.</p>
+<p>The models are Qwen3 0.6B and SmolLM2 360M, used under the Apache 2.0 license.</p>
 <p>Last updated 30 December 2026.</p>
 <form method="dialog"><button>Close</button></form>
 </dialog>
@@ -100,7 +111,7 @@ function render() {
     const b = document.createElement('button');
     b.textContent = c.messages[0]?.content || 'New chat';
     b.setAttribute('aria-current', c === cur);
-    b.onclick = () => { if (busy) return; cur = c; document.body.classList.remove('open'); render(); };
+    b.onclick = () => { stop(); cur = c; document.body.classList.remove('open'); render(); };
     return b;
   }));
   $('msgs').replaceChildren();
@@ -130,71 +141,112 @@ function fresh() {
   render();
 }
 
-async function load() {
-  if (engine) return;
-  const gpu = await navigator.gpu?.requestAdapter();
-  if (!gpu) throw new Error('nogpu');
-  const { CreateMLCEngine } = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
-  const kind = gpu.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1';
-  engine = await CreateMLCEngine('Qwen3-0.6B-' + kind + '-MLC', {
-    initProgressCallback: p => $('status').textContent = 'Loading AI ' + Math.round(p.progress * 100) + '%'
-  });
+const MODELS = { balanced: 'Qwen3-0.6B-', lite: 'SmolLM2-360M-Instruct-' };
+let mode = 'balanced', loading, job = 0, status = '';
+try { if (localStorage.getItem('q-mode') === 'lite') mode = 'lite'; } catch {}
+
+function load() {
+  return loading ||= (async () => {
+    const gpu = await navigator.gpu?.requestAdapter();
+    if (!gpu) throw new Error('nogpu');
+    const { CreateMLCEngine } = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
+    const kind = gpu.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1';
+    engine = await CreateMLCEngine(MODELS[mode] + kind + '-MLC', {
+      initProgressCallback: p => {
+        status = 'Getting the AI ready ' + Math.round(p.progress * 100) + '%';
+        $('status').textContent = status;
+        const w = document.querySelector('.wait span');
+        if (w) w.textContent = status;
+      }
+    });
+    status = ''; $('status').textContent = 'Ready';
+    try { localStorage.setItem('q-ready', mode); } catch {}
+  })().catch(e => { loading = null; status = ''; $('status').textContent = ''; throw e; });
+}
+
+function idle() {
+  busy = false;
+  $('send').className = ''; $('send').textContent = 'Send'; $('send').removeAttribute('aria-label');
+}
+function stop() {
+  if (!busy) return;
+  job++; engine?.interruptGenerate();
+  const w = document.querySelector('.wait');
+  if (w) { w.className = 'm assistant'; w.textContent = 'Stopped.'; }
+  idle(); save();
 }
 
 $('form').onsubmit = async e => {
   e.preventDefault();
-  if (busy) return engine?.interruptGenerate();
+  if (busy) return stop();
   const text = $('input').value.trim();
   if (!text) return;
-  busy = true; $('send').textContent = 'Stop';
-  $('send').disabled = !engine;
-  const chat = cur;
+  const id = ++job, chat = cur;
+  busy = true;
+  $('send').className = 'orb-stop'; $('send').textContent = ''; $('send').setAttribute('aria-label', 'Stop');
   chat.messages.push({ role: 'user', content: text });
   $('input').value = ''; render(); save();
   const reply = { role: 'assistant', content: '' }, box = bubble(reply);
-  box.textContent = 'Thinking...';
+  const think = label => {
+    box.className = 'm assistant wait';
+    const o = document.createElement('i'), t = document.createElement('span');
+    o.className = 'orb-think'; t.textContent = label;
+    box.replaceChildren(o, t);
+  };
+  const show = t => { box.className = 'm assistant'; box.textContent = t; };
+  think(status || 'Thinking');
   try {
     const blocked = guard(text);
-    if (blocked) { reply.content = box.textContent = blocked; chat.messages.push(reply); }
+    if (blocked) { reply.content = blocked; show(blocked); chat.messages.push(reply); }
     else {
-    await load();
-    $('send').disabled = false; $('status').textContent = '';
-    const stream = await engine.chat.completions.create({
-      stream: true, max_tokens: 600, temperature: 0.6, extra_body: { enable_thinking: false },
-      messages: [{ role: 'system', content: RULES }, ...chat.messages.slice(-9)]
-    });
-    let raw = '';
-    for await (const part of stream) {
-      raw += part.choices[0]?.delta?.content || '';
-      reply.content = raw.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
-      box.textContent = reply.content || 'Thinking...';
-      $('log').scrollTop = $('log').scrollHeight;
-    }
-    if (reply.content) chat.messages.push(reply); else box.remove();
+      await load();
+      if (id !== job) return;
+      think('Thinking');
+      const stream = await engine.chat.completions.create({
+        stream: true, max_tokens: 600, temperature: 0.6,
+        ...(mode === 'balanced' && { extra_body: { enable_thinking: false } }),
+        messages: [{ role: 'system', content: RULES }, ...chat.messages.slice(-9)]
+      });
+      if (id !== job) engine.interruptGenerate();
+      let raw = '';
+      for await (const part of stream) {
+        if (id !== job) continue; // let the stopped reply finish quietly
+        raw += part.choices[0]?.delta?.content || '';
+        reply.content = raw.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
+        if (reply.content) { show(reply.content); $('log').scrollTop = $('log').scrollHeight; }
+        if (reply.content && !chat.messages.includes(reply)) chat.messages.push(reply);
+      }
+      if (id === job && !reply.content) show('No reply. Please try again.');
     }
   } catch (err) {
-    box.textContent = err.message === 'nogpu'
-      ? 'This browser cannot run the AI. Try the latest Chrome or Edge on a recent computer.'
-      : 'The AI could not load or reply. Check your internet, then refresh and try again.';
-    $('status').textContent = ''; $('input').value = text; chat.messages.pop();
+    if (id !== job) return;
+    show(err.message === 'nogpu'
+      ? 'This browser cannot run the AI. Try the latest Chrome, Edge or Safari on a recent device.'
+      : 'The AI could not load or reply. Check your internet, then refresh and try again.');
+    $('input').value = text;
   }
-  busy = false; $('send').textContent = 'Send'; $('send').disabled = false; save();
+  if (id === job) { idle(); save(); }
 };
 $('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) $('form').requestSubmit(); } };
-$('new').onclick = () => { if (!busy) { document.body.classList.remove('open'); fresh(); } };
+$('new').onclick = () => { stop(); document.body.classList.remove('open'); $('input').value = ''; fresh(); $('input').focus(); };
 let armed;
 $('del').onclick = () => {
-  if (busy) return;
+  stop();
   if (armed !== cur) { armed = cur; $('del').textContent = 'Press again to delete'; setTimeout(() => { armed = null; $('del').textContent = 'Delete this chat'; }, 4000); return; }
   chats = chats.filter(c => c !== cur); armed = null; $('del').textContent = 'Delete this chat'; fresh(); save();
 };
 $('menu').onclick = () => document.body.classList.toggle('open');
 $('log').onclick = () => document.body.classList.remove('open');
 $('wipe').onclick = () => {
-  if (busy) return;
+  stop();
   if ($('wipe').textContent !== 'Press again to delete all') { $('wipe').textContent = 'Press again to delete all'; return; }
   chats = []; fresh(); save(); $('wipe').textContent = 'Delete all chats'; $('dlg').close();
 };
+$('mode').value = mode;
+$('mode').onchange = () => { try { localStorage.setItem('q-mode', $('mode').value); } catch {} location.reload(); };
+// start early for people who already downloaded it, or once they begin typing
+try { if (localStorage.getItem('q-ready') === mode) load().catch(() => {}); } catch {}
+$('input').addEventListener('input', () => load().catch(() => {}), { once: true });
 $('info').onclick = () => $('dlg').showModal();
 fresh();
 </script>
