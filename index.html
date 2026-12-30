@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Quillomi is a free private AI chat that runs in your browser. No sign in.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%279%27%20fill%3D%27%230f5e55%27/%3E%3Cpath%20d%3D%27M7%209h18v12H15l-6%205v-5H7z%27%20fill%3D%27%23fff%27/%3E%3Cpath%20d%3D%27M12%2018l8-6%27%20stroke%3D%27%230f5e55%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E">
 <title>Quillomi: private AI chat</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
 <style>
@@ -33,6 +34,15 @@ a{color:var(--accent)}
 dialog{max-width:560px;border:1px solid var(--line);border-radius:10px}
 @media(max-width:700px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:1}body.open aside{display:flex}#menu{display:block}}
 .rules{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-bottom:18px;font-size:14px;color:var(--soft)}
+.col:has(.rules){padding-top:6vh}
+.rules::before{content:"How can I help you?";display:block;font-size:26px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips button{border-radius:99px;font-size:14px}
+.chips button:hover{border-color:var(--accent)}
+#form{padding-block:10px}
+textarea{border-radius:16px;box-shadow:0 4px 16px #0000000f}
+#send{border-radius:16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -43,7 +53,7 @@ dialog{max-width:560px;border:1px solid var(--line);border-radius:10px}
 <button id="info">Settings</button>
 </aside>
 <main>
-<header><button id="menu">Chats</button><h1>Quillomi</h1><span id="status"></span></header>
+<header><button id="menu">Chats</button><img src="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2032%2032%27%3E%3Crect%20width%3D%2732%27%20height%3D%2732%27%20rx%3D%279%27%20fill%3D%27%230f5e55%27/%3E%3Cpath%20d%3D%27M7%209h18v12H15l-6%205v-5H7z%27%20fill%3D%27%23fff%27/%3E%3Cpath%20d%3D%27M12%2018l8-6%27%20stroke%3D%27%230f5e55%27%20stroke-width%3D%272.5%27%20stroke-linecap%3D%27round%27/%3E%3C/svg%3E" width="32" height="32" alt=""><h1>Quillomi</h1><span id="status"></span></header>
 <div id="log"><div class="col" id="msgs" aria-live="polite"></div></div>
 <form id="form"><textarea id="input" aria-label="Message" placeholder="Ask anything"></textarea><button id="send">Send</button></form>
 <small>Quillomi is a small AI and can be wrong. Check important answers.</small>
@@ -56,7 +66,7 @@ dialog{max-width:560px;border:1px solid var(--line);border-radius:10px}
 <p>The AI software and model download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p>
 <h2>Terms of Service</h2>
 <p>Free to use, provided as is with no warranty. Answers may be false or harmful and are not medical, legal or financial advice. Safety filters are basic and can miss things. Do not use Quillomi to break the law or harm others. If you are under 18, use it with a parent or guardian's permission. To the extent the law allows, the maker is not liable for loss from using it.</p>
-<p>The default model is Llama 3.2 by Meta, used under the Llama 3.2 Community License. Built with Llama.</p>
+<p>The model is Qwen3 0.6B, used under the Apache 2.0 license.</p>
 <p>Last updated 30 December 2026.</p>
 <form method="dialog"><button>Close</button></form>
 </dialog>
@@ -101,7 +111,18 @@ function render() {
     $('msgs').append(d);
   }
   cur.messages.forEach(bubble);
-  if (!cur.messages.length) bubble({ role: 'assistant', content: 'Hello. I can help draft messages, explain ideas and brainstorm. The first message downloads the AI (several hundred MB), so use Wi-Fi.' });
+  if (!cur.messages.length) {
+    const c = document.createElement('div');
+    c.className = 'chips';
+    for (const t of ['Write a leave application', 'Explain photosynthesis simply', 'Give me study tips']) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = t;
+      b.onclick = () => { $('input').value = t; $('form').requestSubmit(); };
+      c.append(b);
+    }
+    $('msgs').append(c);
+  }
+  if (!cur.messages.length) bubble({ role: 'assistant', content: 'Hello. I can help draft messages, explain ideas and brainstorm. The first message downloads the AI (a few hundred MB), so use Wi-Fi.' });
 }
 function fresh() {
   cur = chats.find(c => !c.messages.length);
@@ -115,7 +136,7 @@ async function load() {
   if (!gpu) throw new Error('nogpu');
   const { CreateMLCEngine } = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
   const kind = gpu.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1';
-  engine = await CreateMLCEngine('Llama-3.2-1B-Instruct-' + kind + '-MLC', {
+  engine = await CreateMLCEngine('Qwen3-0.6B-' + kind + '-MLC', {
     initProgressCallback: p => $('status').textContent = 'Loading AI ' + Math.round(p.progress * 100) + '%'
   });
 }
@@ -139,12 +160,14 @@ $('form').onsubmit = async e => {
     await load();
     $('send').disabled = false; $('status').textContent = '';
     const stream = await engine.chat.completions.create({
-      stream: true, max_tokens: 700,
+      stream: true, max_tokens: 600, temperature: 0.6, extra_body: { enable_thinking: false },
       messages: [{ role: 'system', content: RULES }, ...chat.messages.slice(-9)]
     });
+    let raw = '';
     for await (const part of stream) {
-      reply.content += part.choices[0]?.delta?.content || '';
-      box.textContent = reply.content;
+      raw += part.choices[0]?.delta?.content || '';
+      reply.content = raw.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
+      box.textContent = reply.content || 'Thinking...';
       $('log').scrollTop = $('log').scrollHeight;
     }
     if (reply.content) chat.messages.push(reply); else box.remove();
