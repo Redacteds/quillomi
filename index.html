@@ -32,14 +32,17 @@ aside h3{font-size:13px;color:var(--soft);font-weight:500;padding:8px 8px 0}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;gap:10px;align-items:center;min-height:54px;padding:8px 16px}
 #status{flex:1;color:var(--soft);font-size:14px;text-align:center}
-#menu,#x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none}
-#menu:hover,#x:hover{background:var(--hi)}
-body.hide aside{display:none}
+#menu,#new,#x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none}
+#menu:hover,#new:hover,#x:hover{background:var(--hi)}
+aside{transition:margin .32s cubic-bezier(.4,0,.2,1),transform .32s cubic-bezier(.4,0,.2,1),visibility .32s}
+body.hide aside{margin-left:-270px;visibility:hidden}
+#clock{font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
+.acts{display:flex;gap:2px;margin-top:6px}
+.acts button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:var(--soft)}
+.acts button:hover,.acts button[aria-pressed=true]{background:var(--hi);color:var(--ink)}
 #x{position:absolute;top:10px;right:10px}
 .links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .links a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:inherit;font-size:13px;text-decoration:none}
-#web{border-radius:99px;font-size:14px}
-#web[aria-pressed=true]{background:var(--hi);font-weight:600}
 #log{flex:1;overflow:auto;padding:12px 16px}
 .col{max-width:720px;margin:0 auto}
 .m{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px}
@@ -93,23 +96,22 @@ dialog::backdrop{background:#0008}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #custom{width:100%;height:110px;margin-top:8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .soft{color:var(--soft);font-size:14px}
-@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:3;transform:translateX(-100%);visibility:hidden;transition:transform .28s,visibility .28s}body.open aside{transform:none;visibility:visible;box-shadow:0 0 40px #0006}body.hide aside{display:flex}.set{flex-direction:column}.set nav{width:auto;flex-direction:row;overflow:auto;padding:8px;margin-right:52px}.pane{padding-top:16px!important}}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:3;transform:translateX(-100%);visibility:hidden;}body.open aside{transform:none;visibility:visible;box-shadow:0 0 40px #0006}body.hide aside{margin-left:0}.set{flex-direction:column}.set nav{width:auto;flex-direction:row;overflow:auto;padding:8px;margin-right:52px}.pane{padding-top:16px!important}}
 </style>
 </head>
 <body>
 <aside>
 <h1 class="brand">Quillomi</h1>
-<button id="new" class="flat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
 <input id="find" type="search" placeholder="Search chats" aria-label="Search chats">
 <h3>Recents</h3>
 <div id="list"></div>
 <button id="info" class="flat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Settings</button>
 </aside>
 <main>
-<header><button id="menu" aria-label="Show or hide chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14"/></svg></button><span id="status"></span><button id="del">Delete chat</button></header>
+<header><button id="menu" aria-label="Show or hide chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14"/></svg></button><button id="new" aria-label="New chat" title="New chat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4H5v15h15v-7M17.5 3.5l3 3L12 15H9v-3z"/></svg></button><span id="status"></span><button id="del">Delete chat</button><time id="clock"></time></header>
 <div id="log"><div class="col" id="msgs" aria-live="polite"></div></div>
 <form id="form"><textarea id="input" aria-label="Message" placeholder="Ask Quillomi anything"></textarea>
-<div class="row"><div style="display:flex;gap:6px"><div class="pick"><button type="button" id="mode" aria-haspopup="menu" aria-expanded="false"></button><div id="models" role="menu" hidden><button type="button" class="flat" role="menuitemradio" data-m="quill"><span>Quill 1.2<small>Fastest to load</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="swil"><span>Swil 2.5<small>Everyday answers</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="aqua"><span>Aqua 2.6<small>Better answers, big download</small></span></button><button type="button" class="flat" disabled><span>Rui 2.7<small>Paid, coming soon</small></span></button></div></div><button type="button" id="web" aria-pressed="true">Web</button></div>
+<div class="row"><div style="display:flex;gap:6px"><div class="pick"><button type="button" id="mode" aria-haspopup="menu" aria-expanded="false"></button><div id="models" role="menu" hidden><button type="button" class="flat" role="menuitemradio" data-m="quill"><span>Quill 1.2<small>Fastest to load</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="swil"><span>Swil 2.5<small>Everyday answers</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="aqua"><span>Aqua 2.6<small>Better answers, big download</small></span></button><button type="button" class="flat" disabled><span>Rui 2.7<small>Paid, coming soon</small></span></button></div></div></div>
 <button id="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form>
 <small>Quillomi is a small AI and can be wrong. Check important answers.</small>
 </main>
@@ -122,7 +124,7 @@ dialog::backdrop{background:#0008}
 <div class="card line"><span>Chats on this device</span><button type="button" id="wipe">Delete all chats</button></div></section>
 <section id="look" hidden><h2>Appearance</h2><div class="card line"><span>Theme</span><div class="seg" id="theme" role="group" aria-label="Theme"><button type="button" data-t="system">System</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div></section>
 <section id="you" hidden><h2>Your Quillomi</h2><div class="card"><label for="custom">Instructions for Quillomi</label><textarea id="custom" maxlength="300" placeholder="For example: keep answers short and simple"></textarea><p class="soft">Saved on this device and used in new replies.</p></div></section>
-<section id="privacy" hidden><h2>Privacy Policy</h2><div class="card"><p>Your messages are processed by an AI model on your own device and are not sent to us. Chats and settings are saved in this browser's local storage, not tied to your IP address, and we cannot see them. We set no cookies and use no ads or analytics. Delete chats at any time, or clear site data to remove everything. Anyone using this browser can read saved chats.</p><p>When Web is on, general questions are sent to Wikipedia to look up an answer; turn Web off to stop this. The AI software and models download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p></div></section>
+<section id="privacy" hidden><h2>Privacy Policy</h2><div class="card"><p>Your messages are processed by an AI model on your own device and are not sent to us. Chats, settings and ratings are saved in this browser's local storage, not tied to your IP address, and we cannot see them. We set no cookies and use no ads or analytics. Delete chats at any time, or clear site data to remove everything. Anyone using this browser can read saved chats.</p><p>General questions are sent to Wikipedia to look up answers. The AI software and models download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p></div></section>
 <section id="terms" hidden><h2>Terms of Service</h2><div class="card"><p>Free to use, provided as is with no warranty. Answers may be false or harmful and are not medical, legal or financial advice. Safety filters are basic and can miss things. Do not use Quillomi to break the law or harm others. If you are under 18, use it with a parent or guardian's permission. To the extent the law allows, the maker is not liable for loss from using it.</p><p>Quill 1.2, Swil 2.5 and Aqua 2.6 are Quillomi's names for the open models SmolLM2 360M, Qwen3 0.6B and Qwen2.5 1.5B, used under the Apache 2.0 license.</p><p>No paid plan is on sale yet.</p><p class="soft">Last updated 31 December 2026.</p></div></section>
 </div></div></dialog>
 <script type="module">
@@ -170,7 +172,7 @@ function guard(t) {
     return 'I can\'t help with that, because it could harm people or break the law. I can help you stay safe from it or with something else.';
 }
 const $ = id => document.getElementById(id);
-let chats = [], cur, engine, busy = false;
+let found, chats = [], cur, engine, busy = false;
 try { chats = JSON.parse(localStorage.getItem('quillomi')) || []; } catch {}
 const save = () => { try { localStorage.setItem('quillomi', JSON.stringify(chats)); } catch { $('status').textContent = 'Storage is full. Delete old chats.'; } };
 
@@ -178,8 +180,9 @@ const save = () => { try { localStorage.setItem('quillomi', JSON.stringify(chats
 async function lookup(t) {
   const q = t.trim().replace(/[?!. ]+$/, '');
   const m = q.match(/^(?:who|what|where|when|why|how|tell me about|search(?: for)?|explain)\b\s*(.*)$/i);
-  if (!m || /\b(i|me|my|you|your)\b/i.test(m[1]) || !/[a-z]{3}/i.test(m[1])) return;
-  const term = m[1].replace(/^((is|are|was|were|do|does|did)\s+)?((a|an|the)\s+)?/i, '');
+  const said = m ? m[1] : q.split(/\s+/).length <= 6 && !/^(write|make|draft|give|help|fix|translate)\b/i.test(q) ? q : '';
+  if (/\b(i|me|my|you|your)\b/i.test(said) || !/[a-z]{3}/i.test(said)) return;
+  const term = said.replace(/^((is|are|was|were|do|does|did)\s+)?((a|an|the)\s+)?/i, '');
   try {
     const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&gsrsearch=' + encodeURIComponent(term), { signal: AbortSignal.timeout(5000) });
     const pages = Object.values((await r.json()).query.pages).sort((a, b) => a.index - b.index).filter(p => p.extract);
@@ -205,10 +208,44 @@ function pills(box, links) {
   }
   box.append(d);
 }
+const ICONS = {copy:'M9 9h11v11H9zM15 9V4H4v11h5',share:'M12 15V4M8 8l4-4 4 4M5 14v6h14v-6',read:'M7 4l13 8-13 8z',like:'M7 10v10H4V10zM7 10l4-7c2 0 3 1 2.5 3L13 9h6c1 0 2 1 1.7 2.3l-1.5 7c-.3 1-1 1.7-2 1.7H7',dislike:'M7 14V4H4v10zM7 14l4 7c2 0 3-1 2.500-3L13 15h6c1 0 2-1 1.700-2.300l-1.500-7c-.3-1-1-1.700-2-1.700H7',retry:'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5'};
+function actions(box, m) {
+  const d = document.createElement('div');
+  d.className = 'acts';
+  const add = (k, label, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.a = k; b.title = label; b.setAttribute('aria-label', label);
+    b.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ICONS[k]+'"/></svg>';
+    b.onclick = () => fn(b);
+    d.append(b);
+  };
+  const note = t => { $('status').textContent = t; setTimeout(() => $('status').textContent = '', 1500); };
+  const copy = () => navigator.clipboard.writeText(m.content).then(() => note('Copied'), () => note('Could not copy'));
+  add('copy', 'Copy', copy);
+  add('share', 'Share', () => navigator.share ? navigator.share({ text: m.content }).catch(() => {}) : copy());
+  if (window.speechSynthesis) add('read', 'Read aloud', () => {
+    if (speechSynthesis.speaking) return speechSynthesis.cancel();
+    speechSynthesis.speak(new SpeechSynthesisUtterance(m.content));
+  });
+  for (const [k, label] of [['like', 'Good reply'], ['dislike', 'Bad reply']]) add(k, label, () => {
+    m.vote = m.vote === k ? null : k; save();
+    d.querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === m.vote));
+  });
+  d.querySelectorAll('[data-a=like],[data-a=dislike]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === m.vote));
+  if (cur.messages.at(-1) === m) add('retry', 'Retry', () => {
+    const i = cur.messages.indexOf(m);
+    if (busy || i < 1) return;
+    $('input').value = cur.messages[i - 1].content;
+    cur.messages.splice(i - 1);
+    $('form').requestSubmit();
+  });
+  box.append(d);
+}
 function bubble(m) {
   const d = document.createElement('div');
   d.className = 'm ' + m.role; d.textContent = m.content;
   pills(d, m.links);
+  if (m.role === 'assistant' && m.content) actions(d, m);
   $('msgs').append(d); $('log').scrollTop = $('log').scrollHeight;
   return d;
 }
@@ -260,8 +297,15 @@ function load() {
     if (!gpu) throw new Error('nogpu');
     const { CreateMLCEngine } = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
     const kind = gpu.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1';
-    engine = await CreateMLCEngine(MODELS[mode] + kind + '-MLC');
-    try { localStorage.setItem('q-ready', mode); localStorage.setItem('q-got-' + mode, '1'); } catch {}
+    let failed;
+    for (const m of mode === 'quill' ? ['quill'] : [mode, 'quill']) {
+      try {
+        engine = await CreateMLCEngine(MODELS[m] + kind + '-MLC');
+        try { localStorage.setItem('q-ready', mode); } catch {}
+        return;
+      } catch (e) { failed = e; }
+    }
+    throw failed;
   })().catch(e => { loading = null; throw e; });
 }
 
@@ -275,6 +319,7 @@ function stop() {
   const w = document.querySelector('.wait');
   if (w) { w.className = 'm assistant'; w.textContent = 'Stopped.'; }
   idle(); save();
+  if (!w) render();
 }
 
 $('form').onsubmit = async e => {
@@ -297,7 +342,7 @@ $('form').onsubmit = async e => {
     box.replaceChildren(o, t);
   };
   // reveal text smoothly, a few characters per frame
-  let target = '', shown = 0, frame;
+  let target = '', shown = 0, frame, done = false;
   const type = () => {
     frame = 0;
     if (id !== job) return; // stopped or replaced; render() redraws it later
@@ -306,19 +351,20 @@ $('form').onsubmit = async e => {
     box.textContent = target.slice(0, shown);
     $('log').scrollTop = $('log').scrollHeight;
     if (shown < target.length) frame = requestAnimationFrame(type);
-    else pills(box, reply.links);
+    else if (done) { pills(box, reply.links); if (chat.messages.includes(reply)) actions(box, reply); }
   };
   const show = t => { box.className = 'm assistant'; target = t; if (!frame) type(); };
   think('Thinking');
+  found = null;
   try {
     const blocked = guard(text) || quick(text);
     if (blocked) { reply.content = blocked; show(blocked); chat.messages.push(reply); }
     else {
-      const found = web ? await lookup(text) : null;
+      found = await lookup(text);
       if (id !== job) return;
       if (found?.exact) {
         Object.assign(reply, { content: found.short, links: found.links });
-        chat.messages.push(reply); show(reply.content); idle(); save(); return;
+        chat.messages.push(reply); show(reply.content); done = true; idle(); save(); return;
       }
       if (found) reply.links = found.links;
       await load();
@@ -327,7 +373,7 @@ $('form').onsubmit = async e => {
       const stream = await engine.chat.completions.create({
         stream: true, max_tokens: 900, temperature: 0.7, frequency_penalty: 0.4,
         ...(mode === 'swil' && { extra_body: { enable_thinking: false } }),
-        messages: [{ role: 'system', content: RULES + ($('custom').value && ' The user asks: ' + $('custom').value) + (found ? ' Use this from Wikipedia if it helps: ' + found.short : '') }, ...chat.messages.filter(m => m !== reply).slice(-9).map(({ role, content }) => ({ role, content }))]
+        messages: [{ role: 'system', content: RULES + ($('custom').value && ' The user asks: ' + $('custom').value) + (found ? ' Use this from Wikipedia if it helps: ' + found.short : '') }, ...chat.messages.filter(m => m !== reply).slice(-5).map(({ role, content }) => ({ role, content: content.slice(0, 1500) }))]
       });
       if (id !== job) engine.interruptGenerate();
       let raw = '';
@@ -342,12 +388,19 @@ $('form').onsubmit = async e => {
     }
   } catch (err) {
     if (id !== job) return;
-    show(err.message === 'nogpu'
-      ? 'This browser cannot run the AI. Try the latest Chrome, Edge or Safari on a recent device.'
-      : 'The AI could not load or reply. Check your internet, then refresh and try again.');
-    $('input').value = text; grow();
+    loading = null; engine = undefined; // start clean next time
+    if (found) {
+      Object.assign(reply, { content: found.short, links: found.links });
+      if (!chat.messages.includes(reply)) chat.messages.push(reply);
+      show(found.short);
+    } else {
+      show(err.message === 'nogpu'
+        ? 'This browser cannot run the AI. Update your device, then try Safari or Chrome.'
+        : 'The AI could not load. Close other tabs and try again with Quill 1.2. (' + String(err.message || err).slice(0, 90) + ')');
+      $('input').value = text; grow();
+    }
   }
-  if (id === job) { idle(); save(); }
+  if (id === job) { done = true; if (!frame) type(); idle(); save(); }
 };
 $('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) $('form').requestSubmit(); } };
 $('new').onclick = () => { stop(); document.body.classList.remove('open'); $('input').value = ''; grow(); fresh(); $('input').focus(); };
@@ -358,10 +411,7 @@ $('del').onclick = () => {
   chats = chats.filter(c => c !== cur); armed = null; $('del').textContent = 'Delete chat'; fresh(); save();
 };
 $('menu').onclick = () => document.body.classList.toggle(matchMedia('(max-width:760px)').matches ? 'open' : 'hide');
-let web = true;
-try { web = localStorage.getItem('q-web') !== 'off'; } catch {}
-$('web').setAttribute('aria-pressed', web);
-$('web').onclick = () => { web = !web; $('web').setAttribute('aria-pressed', web); try { localStorage.setItem('q-web', web ? 'on' : 'off'); } catch {} };
+
 $('log').onclick = () => document.body.classList.remove('open');
 $('wipe').onclick = () => {
   stop();
@@ -415,6 +465,8 @@ try { // put the person back where they were after switching model
   cur = chats[i]; $('input').value = draft; grow();
 } catch {}
 if (cur) render(); else fresh();
+const tick = () => $('clock').textContent = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+tick(); setInterval(tick, 5000);
 </script>
 </body>
 </html>
