@@ -16,13 +16,14 @@
 *{box-sizing:border-box}
 body{margin:0;height:100dvh;display:flex;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,Arial,sans-serif}
 button,textarea,input,select{font:inherit;color:inherit}
-button{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 14px;cursor:pointer}
-.flat{border:0;background:none;text-align:left}
+button{border:1px solid var(--line);border-radius:10px;background:var(--card);padding:7px 14px;cursor:pointer;transition:background .18s,transform .18s,border-color .18s}
+button:active{transform:scale(.96)}
+.flat{border:0;background:none;text-align:left;display:flex;align-items:center;gap:10px}
 .flat:hover,.flat[aria-current=true]{background:var(--hi)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.3}
 h1{font-size:18px}h2{font-size:20px;margin-bottom:12px}h3{font-size:16px}
-.brand{display:flex;align-items:center;gap:10px;padding:4px 8px}
+.brand{padding:4px 10px 8px;font-size:21px;letter-spacing:-.01em}
 aside{width:270px;flex:none;display:flex;flex-direction:column;gap:6px;padding:12px;background:var(--side);border-right:1px solid var(--line)}
 #find{width:100%;padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:var(--card)}
 aside h3{font-size:13px;color:var(--soft);font-weight:500;padding:8px 8px 0}
@@ -36,17 +37,34 @@ header{display:flex;gap:10px;align-items:center;min-height:54px;padding:8px 16px
 .col{max-width:720px;margin:0 auto}
 .m{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px}
 .user{width:fit-content;max-width:85%;margin-left:auto;background:var(--card);border:1px solid var(--line);padding:8px 16px;border-radius:18px}
-.home{text-align:center;padding-top:10vh}
-.home img{width:88px;height:88px}
-.home h2{font-size:30px;margin:14px 0 4px}
-.home p{margin:0 0 18px;color:var(--soft);font-size:14px}
+.home{text-align:center;padding-top:14vh}
+.home h2{font-size:clamp(28px,5vw,38px);font-weight:600;letter-spacing:-.02em;margin:0 0 22px;animation:up .5s both}
 .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.chips button{border-radius:99px;font-size:14px}
-#form{width:calc(100% - 24px);max-width:720px;margin:0 auto;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 6px 24px #0000001f}
+.chips button{border-radius:99px;font-size:14px;animation:up .45s both}
+.chips button:nth-child(2){animation-delay:.07s}.chips button:nth-child(3){animation-delay:.14s}
+.chips button:hover{transform:translateY(-2px);border-color:var(--soft)}
+.in{animation:up .3s both}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{from{opacity:0;transform:scale(.96) translateY(8px)}}
+#form{width:calc(100% - 24px);max-width:720px;margin:0 auto;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:26px;box-shadow:0 6px 24px #0000001f;transition:border-color .2s,box-shadow .2s}
+#form:focus-within{border-color:var(--soft);box-shadow:0 10px 32px #0000002e}
 #input{display:block;width:100%;height:44px;max-height:160px;padding:8px;resize:none;border:0;background:none;outline:0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px}
 select{background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 12px;cursor:pointer}
-#send{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--bg)}
+#send{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--bg);opacity:0;visibility:hidden;transform:scale(.4) rotate(-90deg);transition:opacity .2s,visibility .2s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+#form.has #send,#form #send.orb-stop{opacity:1;visibility:visible;transform:none}
+.pick{position:relative}
+#mode{border-radius:99px;font-size:14px;font-weight:600}
+#models{position:absolute;left:0;bottom:calc(100% + 10px);width:270px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 36px #00000040;transform-origin:bottom left;animation:pop .18s both;z-index:2}
+#models[hidden]{display:none}
+#models button{width:100%;justify-content:space-between;padding:8px 10px}
+#models small{text-align:left;padding:0;font-size:13px;line-height:1.3}
+#models button[aria-checked=true]::after{content:"\2713"}
+#models button:disabled{opacity:.5;cursor:default}
+.seg{display:flex;gap:4px;padding:4px;background:var(--bg);border-radius:12px}
+.seg button{border:0;background:none;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--hi);font-weight:600}
+dialog[open],.pane section:not([hidden]){animation:pop .25s both}
 small{display:block;text-align:center;color:var(--soft);padding:6px 16px 10px}
 .wait{display:flex;align-items:center;gap:12px;color:var(--soft)}
 .orb-think,#send.orb-stop{border-radius:50%;position:relative;overflow:hidden}
@@ -57,7 +75,7 @@ small{display:block;text-align:center;color:var(--soft);padding:6px 16px 10px}
 .orb-stop::before{content:"";position:absolute;inset:-25%;background:radial-gradient(circle at 30% 30%,#1d2c44 0 14%,#0000 34%),radial-gradient(circle at 72% 65%,#24344f 0 12%,#0000 32%),radial-gradient(circle at 35% 75%,#8a5a3077 0 6%,#0000 24%),#c8d8f0;animation:spin 4s linear infinite}
 .orb-stop::after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(#111,#111) center/12px 12px no-repeat;box-shadow:inset 0 0 8px 3px #e4efff}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.orb-think::before,.orb-stop::before{animation:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 dialog{width:min(820px,calc(100% - 24px));height:min(560px,calc(100dvh - 40px));padding:0;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog::backdrop{background:#0008}
 .set{display:flex;height:100%}
@@ -68,23 +86,23 @@ dialog::backdrop{background:#0008}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #custom{width:100%;height:110px;margin-top:8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .soft{color:var(--soft);font-size:14px}
-@media(max-width:760px){aside{display:none;position:fixed;inset:0 auto 0 0;z-index:1}body.open aside{display:flex}#menu{display:block}.set{flex-direction:column}.set nav{width:auto;flex-direction:row;overflow:auto;padding:8px}}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:3;transform:translateX(-100%);visibility:hidden;transition:transform .28s,visibility .28s}body.open aside{transform:none;visibility:visible;box-shadow:0 0 40px #0006}#menu{display:block}.set{flex-direction:column}.set nav{width:auto;flex-direction:row;overflow:auto;padding:8px}}
 </style>
 </head>
 <body>
 <aside>
-<div class="brand"><img src="logo.png" width="32" height="32" alt=""><h1>Quillomi</h1></div>
-<button id="new" class="flat">+ New chat</button>
+<h1 class="brand">Quillomi</h1>
+<button id="new" class="flat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New chat</button>
 <input id="find" type="search" placeholder="Search chats" aria-label="Search chats">
 <h3>Recents</h3>
 <div id="list"></div>
-<button id="info" class="flat">&#9881; Settings</button>
+<button id="info" class="flat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Settings</button>
 </aside>
 <main>
 <header><button id="menu">Chats</button><span id="status"></span><button id="del">Delete chat</button></header>
 <div id="log"><div class="col" id="msgs" aria-live="polite"></div></div>
 <form id="form"><textarea id="input" aria-label="Message" placeholder="Ask Quillomi anything"></textarea>
-<div class="row"><select id="mode" aria-label="Model"><option value="quill">Quill 1.2</option><option value="swil">Swil 2.5</option><option value="aqua">Aqua 2.6</option><option disabled>Rui 2.7 (paid, coming soon)</option></select>
+<div class="row"><div class="pick"><button type="button" id="mode" aria-haspopup="menu" aria-expanded="false"></button><div id="models" role="menu" hidden><button type="button" class="flat" role="menuitemradio" data-m="quill"><span>Quill 1.2<small>Fastest to load</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="swil"><span>Swil 2.5<small>Everyday answers</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="aqua"><span>Aqua 2.6<small>Better answers, big download</small></span></button><button type="button" class="flat" disabled><span>Rui 2.7<small>Paid, coming soon</small></span></button></div></div>
 <button id="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form>
 <small>Quillomi is a small AI and can be wrong. Check important answers.</small>
 </main>
@@ -95,7 +113,7 @@ dialog::backdrop{background:#0008}
 <div class="card"><h3>Plan: Free</h3><p class="soft">Quill 1.2, Swil 2.5 and Aqua 2.6 are free. No sign in.</p></div>
 <div class="card"><h3>Models</h3><p><b>Quill 1.2</b>: smallest and quickest download (SmolLM2 360M).</p><p><b>Swil 2.5</b>: everyday default (Qwen3 0.6B).</p><p><b>Aqua 2.6</b>: better answers, about 1 GB, may not run on some phones and tablets (Qwen2.5 1.5B).</p><p><b>Rui 2.7</b>: for select paid members. Not available yet.</p></div>
 <div class="card line"><span>Chats on this device</span><button type="button" id="wipe">Delete all chats</button></div></section>
-<section id="look" hidden><h2>Appearance</h2><div class="card line"><label for="theme">Theme</label><select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></div></section>
+<section id="look" hidden><h2>Appearance</h2><div class="card line"><span>Theme</span><div class="seg" id="theme" role="group" aria-label="Theme"><button type="button" data-t="system">System</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div></section>
 <section id="you" hidden><h2>Your Quillomi</h2><div class="card"><label for="custom">Instructions for Quillomi</label><textarea id="custom" maxlength="300" placeholder="For example: keep answers short and simple"></textarea><p class="soft">Saved on this device and used in new replies.</p></div></section>
 <section id="privacy" hidden><h2>Privacy Policy</h2><div class="card"><p>Your messages are processed by an AI model on your own device and are not sent to us. Chats and settings are saved in this browser's local storage, not tied to your IP address, and we cannot see them. We set no cookies and use no ads or analytics. Delete chats at any time, or clear site data to remove everything. Anyone using this browser can read saved chats.</p><p>The AI software and models download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p></div></section>
 <section id="terms" hidden><h2>Terms of Service</h2><div class="card"><p>Free to use, provided as is with no warranty. Answers may be false or harmful and are not medical, legal or financial advice. Safety filters are basic and can miss things. Do not use Quillomi to break the law or harm others. If you are under 18, use it with a parent or guardian's permission. To the extent the law allows, the maker is not liable for loss from using it.</p><p>Quill 1.2, Swil 2.5 and Aqua 2.6 are Quillomi's names for the open models SmolLM2 360M, Qwen3 0.6B and Qwen2.5 1.5B, used under the Apache 2.0 license.</p><p>No paid plan is on sale yet.</p><p class="soft">Last updated 31 December 2026.</p></div></section>
@@ -109,12 +127,31 @@ function quick(t) {
     return 'I am Quillomi, a small AI chat that runs in your browser. The site was made by its owner with help from Claude, and its models are built on open models (Qwen and SmolLM2).';
   if (/^(what|which) (ai )?model (are|r) (you|u)( using)?$/.test(q))
     return 'You are using ' + NAMES[mode] + '. It is Quillomi\'s name for an open model; Settings shows which one.';
+  const easy = [
+    [/^(thanks|thank you|thank u|thx)( so much| a lot)?$/, "You're welcome!"],
+    [/^(bye|goodbye|see (you|ya))$/, 'Goodbye! Come back any time.'],
+    [/^how (are|r) (you|u)( doing)?$/, "I'm doing well, thank you. What can I help you with?"],
+    [/^good (morning|afternoon|evening)$/, 'Hello, and the same to you! What can I help you with?'],
+    [/^good ?night$/, 'Good night. Sleep well!'],
+    [/^(help|what can (you|u) do)$/, 'I can draft letters and messages, explain school topics, brainstorm ideas, do sums and help with simple code.'],
+    [/^explain photosynthesis( simply)?$/, 'Photosynthesis is how plants make their food. Their leaves take in carbon dioxide from the air, their roots take in water, and chlorophyll captures sunlight. Using that light, the plant makes glucose (sugar) and releases oxygen.\n\nCarbon dioxide + water + light → glucose + oxygen'],
+    [/^(give me )?(some )?study tips$/, '1. Study in 25 minute blocks with 5 minute breaks.\n2. Close the book and recall what you read.\n3. Review it again after a day, then after a week.\n4. Practise old questions.\n5. Keep your phone in another room.\n6. Sleep well, because memory settles while you sleep.']
+  ].find(e => e[0].test(q));
+  if (easy) return easy[1];
+  if (/^(what('s| is) (the )?time( now)?|what time is it)$/.test(q)) return 'It is ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' on your device.';
+  if (/^(what('s| is) (the |today's )?(date|day)( today)?|what (day|date) is (it|today))$/.test(q)) return 'Today is ' + new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + '.';
+  const pc = q.replace(/^what('s| is) /, '').match(/^(\d+(?:\.\d+)?) ?(%|percent) of (\d+(?:\.\d+)?)$/);
+  if (pc) return String(Math.round(pc[1] * pc[3] * 1e8) / 1e10);
   const m = q.replace(/^what(\'s| is) /, '').match(/^(-?\d+(?:\.\d+)?)\s*([-+*\/x×÷])\s*(-?\d+(?:\.\d+)?)\s*=?$/);
   if (m) {
     const a = +m[1], b = +m[3], o = m[2];
     if ((o === '/' || o === '÷') && b === 0) return 'You cannot divide by zero.';
     const v = o === '+' ? a + b : o === '-' ? a - b : o === '/' || o === '÷' ? a / b : a * b;
     return String(Math.round(v * 1e10) / 1e10);
+  }
+  const sum = q.replace(/^what('s| is) /, '').replace(/[x×]/g, '*').replace(/÷/g, '/').replace(/=$/, '').trim();
+  if (sum.length < 60 && /^[\d\s.+\-*\/()]+$/.test(sum) && /\d\s*\)?\s*[+\-*\/]\s*\(?\s*\d/.test(sum) && !/\*\*|\/\/|^\d+([\/-])\d+\1\d+$/.test(sum)) {
+    try { const v = Function('return ' + sum)(); if (Number.isFinite(v)) return String(Math.round(v * 1e10) / 1e10); } catch {}
   }
   if (/^(write|make|draft)( me)? (a )?leave (application|letter)$/.test(q))
     return 'Subject: Leave application\n\nRespected Sir or Madam,\n\nI request leave from [start date] to [end date] because of [reason]. I will complete any pending work after I return.\n\nThank you.\n\nYours faithfully,\n[Your name]\n[Class or department]';
@@ -152,7 +189,9 @@ function render() {
   if (cur.messages.length) return;
   const h = document.createElement('div');
   h.className = 'home';
-  h.innerHTML = '<img src="logo.png" alt=""><h2>How can I help you?</h2><p>The first message with a model downloads it, so use Wi-Fi.</p><div class="chips"></div>';
+  const hr = new Date().getHours();
+  h.innerHTML = '<h2></h2><div class="chips"></div>';
+  h.firstChild.textContent = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
   for (const t of ['Write a leave application', 'Explain photosynthesis simply', 'Give me study tips']) {
     const b = document.createElement('button');
     b.type = 'button'; b.textContent = t;
@@ -169,7 +208,7 @@ function fresh() {
 
 const MODELS = { quill: 'SmolLM2-360M-Instruct-', swil: 'Qwen3-0.6B-', aqua: 'Qwen2.5-1.5B-Instruct-' };
 const NAMES = { quill: 'Quill 1.2', swil: 'Swil 2.5', aqua: 'Aqua 2.6' };
-let mode = 'swil', loading, job = 0, status = '';
+let mode = 'swil', loading, job = 0;
 try {
   const old = localStorage.getItem('q-mode'), m = { lite: 'quill', balanced: 'swil' }[old] || old;
   if (MODELS[m]) mode = m;
@@ -182,17 +221,9 @@ function load() {
     if (!gpu) throw new Error('nogpu');
     const { CreateMLCEngine } = await import('https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm');
     const kind = gpu.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1';
-    engine = await CreateMLCEngine(MODELS[mode] + kind + '-MLC', {
-      initProgressCallback: p => {
-        status = 'Getting the AI ready ' + Math.round(p.progress * 100) + '%';
-        $('status').textContent = status;
-        const w = document.querySelector('.wait span');
-        if (w) w.textContent = status;
-      }
-    });
-    status = ''; $('status').textContent = 'Ready';
-    try { localStorage.setItem('q-ready', mode); } catch {}
-  })().catch(e => { loading = null; status = ''; $('status').textContent = ''; throw e; });
+    engine = await CreateMLCEngine(MODELS[mode] + kind + '-MLC');
+    try { localStorage.setItem('q-ready', mode); localStorage.setItem('q-got-' + mode, '1'); } catch {}
+  })().catch(e => { loading = null; throw e; });
 }
 
 function idle() {
@@ -217,7 +248,9 @@ $('form').onsubmit = async e => {
   $('send').className = 'orb-stop'; $('send').textContent = ''; $('send').setAttribute('aria-label', 'Stop');
   chat.messages.push({ role: 'user', content: text });
   $('input').value = ''; grow(); render(); save();
+  $('msgs').lastElementChild.classList.add('in');
   const reply = { role: 'assistant', content: '' }, box = bubble(reply);
+  box.classList.add('in');
   const think = label => {
     box.className = 'm assistant wait';
     const o = document.createElement('i'), t = document.createElement('span');
@@ -225,11 +258,13 @@ $('form').onsubmit = async e => {
     box.replaceChildren(o, t);
   };
   const show = t => { box.className = 'm assistant'; box.textContent = t; };
-  think(status || 'Thinking');
+  think('Thinking');
   try {
     const blocked = guard(text) || quick(text);
     if (blocked) { reply.content = blocked; show(blocked); chat.messages.push(reply); }
     else {
+      let got; try { got = localStorage.getItem('q-got-' + mode) || localStorage.getItem('q-ready') === mode; } catch {}
+      if (!got) think('Setting up ' + NAMES[mode] + ' for the first time. Use Wi-Fi.');
       await load();
       if (id !== job) return;
       think('Thinking');
@@ -254,12 +289,12 @@ $('form').onsubmit = async e => {
     show(err.message === 'nogpu'
       ? 'This browser cannot run the AI. Try the latest Chrome, Edge or Safari on a recent device.'
       : 'The AI could not load or reply. Check your internet, then refresh and try again.');
-    $('input').value = text;
+    $('input').value = text; grow();
   }
   if (id === job) { idle(); save(); }
 };
 $('input').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!busy) $('form').requestSubmit(); } };
-$('new').onclick = () => { stop(); document.body.classList.remove('open'); $('input').value = ''; fresh(); $('input').focus(); };
+$('new').onclick = () => { stop(); document.body.classList.remove('open'); $('input').value = ''; grow(); fresh(); $('input').focus(); };
 let armed;
 $('del').onclick = () => {
   stop();
@@ -273,24 +308,36 @@ $('wipe').onclick = () => {
   if ($('wipe').textContent !== 'Press again to delete all') { $('wipe').textContent = 'Press again to delete all'; return; }
   chats = []; fresh(); save(); $('wipe').textContent = 'Delete all chats'; $('dlg').close();
 };
-const grow = () => { const t = $('input'); t.style.height = '44px'; t.style.height = t.scrollHeight + 'px'; };
+const grow = () => { const t = $('input'); t.style.height = '44px'; t.style.height = t.scrollHeight + 'px'; $('form').classList.toggle('has', !!t.value.trim()); };
 $('input').addEventListener('input', grow);
 $('find').oninput = render;
-$('mode').value = mode;
-$('mode').onchange = () => {
-  stop(); save();
-  try {
-    localStorage.setItem('q-mode', $('mode').value);
-    sessionStorage.setItem('q-back', JSON.stringify([chats.indexOf(cur), $('input').value]));
-  } catch {}
-  location.reload();
-};
-try { $('theme').value = document.documentElement.dataset.theme || 'system'; $('custom').value = localStorage.getItem('q-custom') || ''; } catch {}
-$('theme').onchange = () => {
-  const v = $('theme').value;
+const menu = open => { $('models').hidden = !open; $('mode').setAttribute('aria-expanded', open); };
+$('mode').textContent = NAMES[mode] + ' \u25be';
+$('mode').onclick = () => menu($('models').hidden);
+document.addEventListener('click', e => { if (!e.target.closest('.pick')) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') menu(false); });
+document.querySelectorAll('[data-m]').forEach(b => {
+  b.setAttribute('aria-checked', b.dataset.m === mode);
+  b.onclick = () => {
+    menu(false);
+    if (b.dataset.m === mode) return;
+    stop(); save();
+    try {
+      localStorage.setItem('q-mode', b.dataset.m);
+      sessionStorage.setItem('q-back', JSON.stringify([chats.indexOf(cur), $('input').value]));
+    } catch {}
+    location.reload();
+  };
+});
+const shade = v => document.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === v));
+shade(document.documentElement.dataset.theme || 'system');
+document.querySelectorAll('[data-t]').forEach(b => b.onclick = () => {
+  const v = b.dataset.t;
   if (v === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
   try { localStorage.setItem('q-theme', v); } catch {}
-};
+  shade(v);
+});
+try { $('custom').value = localStorage.getItem('q-custom') || ''; } catch {}
 $('custom').oninput = () => { try { localStorage.setItem('q-custom', $('custom').value); } catch {} };
 const tab = name => document.querySelectorAll('[data-tab]').forEach(b => {
   b.setAttribute('aria-current', b.dataset.tab === name);
