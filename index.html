@@ -32,7 +32,14 @@ aside h3{font-size:13px;color:var(--soft);font-weight:500;padding:8px 8px 0}
 main{flex:1;min-width:0;display:flex;flex-direction:column}
 header{display:flex;gap:10px;align-items:center;min-height:54px;padding:8px 16px}
 #status{flex:1;color:var(--soft);font-size:14px;text-align:center}
-#menu{display:none}
+#menu,#x{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:none}
+#menu:hover,#x:hover{background:var(--hi)}
+body.hide aside{display:none}
+#x{position:absolute;top:10px;right:10px}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.links a{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:3px 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:inherit;font-size:13px;text-decoration:none}
+#web{border-radius:99px;font-size:14px}
+#web[aria-pressed=true]{background:var(--hi);font-weight:600}
 #log{flex:1;overflow:auto;padding:12px 16px}
 .col{max-width:720px;margin:0 auto}
 .m{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:20px}
@@ -80,13 +87,13 @@ dialog{width:min(820px,calc(100% - 24px));height:min(560px,calc(100dvh - 40px));
 dialog::backdrop{background:#0008}
 .set{display:flex;height:100%}
 .set nav{width:200px;flex:none;display:flex;flex-direction:column;gap:4px;padding:14px;background:var(--side)}
-.pane{flex:1;min-width:0;overflow:auto;padding:20px}
+.pane{padding-top:52px!important;flex:1;min-width:0;overflow:auto;padding:20px}
 .card{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px}
 .card p{margin:4px 0 0}.card p+p{margin-top:10px}
 .line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 #custom{width:100%;height:110px;margin-top:8px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
 .soft{color:var(--soft);font-size:14px}
-@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:3;transform:translateX(-100%);visibility:hidden;transition:transform .28s,visibility .28s}body.open aside{transform:none;visibility:visible;box-shadow:0 0 40px #0006}#menu{display:block}.set{flex-direction:column}.set nav{width:auto;flex-direction:row;overflow:auto;padding:8px}}
+@media(max-width:760px){aside{position:fixed;inset:0 auto 0 0;z-index:3;transform:translateX(-100%);visibility:hidden;transition:transform .28s,visibility .28s}body.open aside{transform:none;visibility:visible;box-shadow:0 0 40px #0006}body.hide aside{display:flex}.set{flex-direction:column}.set nav{width:auto;flex-direction:row;overflow:auto;padding:8px;margin-right:52px}.pane{padding-top:16px!important}}
 </style>
 </head>
 <body>
@@ -99,15 +106,15 @@ dialog::backdrop{background:#0008}
 <button id="info" class="flat"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/></svg>Settings</button>
 </aside>
 <main>
-<header><button id="menu">Chats</button><span id="status"></span><button id="del">Delete chat</button></header>
+<header><button id="menu" aria-label="Show or hide chats"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v14H4zM9 5v14"/></svg></button><span id="status"></span><button id="del">Delete chat</button></header>
 <div id="log"><div class="col" id="msgs" aria-live="polite"></div></div>
 <form id="form"><textarea id="input" aria-label="Message" placeholder="Ask Quillomi anything"></textarea>
-<div class="row"><div class="pick"><button type="button" id="mode" aria-haspopup="menu" aria-expanded="false"></button><div id="models" role="menu" hidden><button type="button" class="flat" role="menuitemradio" data-m="quill"><span>Quill 1.2<small>Fastest to load</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="swil"><span>Swil 2.5<small>Everyday answers</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="aqua"><span>Aqua 2.6<small>Better answers, big download</small></span></button><button type="button" class="flat" disabled><span>Rui 2.7<small>Paid, coming soon</small></span></button></div></div>
+<div class="row"><div style="display:flex;gap:6px"><div class="pick"><button type="button" id="mode" aria-haspopup="menu" aria-expanded="false"></button><div id="models" role="menu" hidden><button type="button" class="flat" role="menuitemradio" data-m="quill"><span>Quill 1.2<small>Fastest to load</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="swil"><span>Swil 2.5<small>Everyday answers</small></span></button><button type="button" class="flat" role="menuitemradio" data-m="aqua"><span>Aqua 2.6<small>Better answers, big download</small></span></button><button type="button" class="flat" disabled><span>Rui 2.7<small>Paid, coming soon</small></span></button></div></div><button type="button" id="web" aria-pressed="true">Web</button></div>
 <button id="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form>
 <small>Quillomi is a small AI and can be wrong. Check important answers.</small>
 </main>
-<dialog id="dlg" aria-label="Settings"><div class="set">
-<nav><button class="flat" data-tab="general">General</button><button class="flat" data-tab="look">Appearance</button><button class="flat" data-tab="you">Your Quillomi</button><button class="flat" data-tab="privacy">Privacy</button><button class="flat" data-tab="terms">Terms</button><button class="flat" id="close">Close</button></nav>
+<dialog id="dlg" aria-label="Settings"><button type="button" id="x" aria-label="Close settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="set">
+<nav><button class="flat" data-tab="general">General</button><button class="flat" data-tab="look">Appearance</button><button class="flat" data-tab="you">Your Quillomi</button><button class="flat" data-tab="privacy">Privacy</button><button class="flat" data-tab="terms">Terms</button></nav>
 <div class="pane">
 <section id="general"><h2>General</h2>
 <div class="card"><h3>Plan: Free</h3><p class="soft">Quill 1.2, Swil 2.5 and Aqua 2.6 are free. No sign in.</p></div>
@@ -115,7 +122,7 @@ dialog::backdrop{background:#0008}
 <div class="card line"><span>Chats on this device</span><button type="button" id="wipe">Delete all chats</button></div></section>
 <section id="look" hidden><h2>Appearance</h2><div class="card line"><span>Theme</span><div class="seg" id="theme" role="group" aria-label="Theme"><button type="button" data-t="system">System</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div></section>
 <section id="you" hidden><h2>Your Quillomi</h2><div class="card"><label for="custom">Instructions for Quillomi</label><textarea id="custom" maxlength="300" placeholder="For example: keep answers short and simple"></textarea><p class="soft">Saved on this device and used in new replies.</p></div></section>
-<section id="privacy" hidden><h2>Privacy Policy</h2><div class="card"><p>Your messages are processed by an AI model on your own device and are not sent to us. Chats and settings are saved in this browser's local storage, not tied to your IP address, and we cannot see them. We set no cookies and use no ads or analytics. Delete chats at any time, or clear site data to remove everything. Anyone using this browser can read saved chats.</p><p>The AI software and models download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p></div></section>
+<section id="privacy" hidden><h2>Privacy Policy</h2><div class="card"><p>Your messages are processed by an AI model on your own device and are not sent to us. Chats and settings are saved in this browser's local storage, not tied to your IP address, and we cannot see them. We set no cookies and use no ads or analytics. Delete chats at any time, or clear site data to remove everything. Anyone using this browser can read saved chats.</p><p>When Web is on, general questions are sent to Wikipedia to look up an answer; turn Web off to stop this. The AI software and models download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p></div></section>
 <section id="terms" hidden><h2>Terms of Service</h2><div class="card"><p>Free to use, provided as is with no warranty. Answers may be false or harmful and are not medical, legal or financial advice. Safety filters are basic and can miss things. Do not use Quillomi to break the law or harm others. If you are under 18, use it with a parent or guardian's permission. To the extent the law allows, the maker is not liable for loss from using it.</p><p>Quill 1.2, Swil 2.5 and Aqua 2.6 are Quillomi's names for the open models SmolLM2 360M, Qwen3 0.6B and Qwen2.5 1.5B, used under the Apache 2.0 license.</p><p>No paid plan is on sale yet.</p><p class="soft">Last updated 31 December 2026.</p></div></section>
 </div></div></dialog>
 <script type="module">
@@ -167,9 +174,41 @@ let chats = [], cur, engine, busy = false;
 try { chats = JSON.parse(localStorage.getItem('quillomi')) || []; } catch {}
 const save = () => { try { localStorage.setItem('quillomi', JSON.stringify(chats)); } catch { $('status').textContent = 'Storage is full. Delete old chats.'; } };
 
+// free, keyless lookup on Wikipedia; only for general questions while Web is on
+async function lookup(t) {
+  const q = t.trim().replace(/[?!. ]+$/, '');
+  const m = q.match(/^(?:who|what|where|when|why|how|tell me about|search(?: for)?|explain)\b\s*(.*)$/i);
+  if (!m || /\b(i|me|my|you|your)\b/i.test(m[1]) || !/[a-z]{3}/i.test(m[1])) return;
+  const term = m[1].replace(/^((is|are|was|were|do|does|did)\s+)?((a|an|the)\s+)?/i, '');
+  try {
+    const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&gsrsearch=' + encodeURIComponent(term), { signal: AbortSignal.timeout(5000) });
+    const pages = Object.values((await r.json()).query.pages).sort((a, b) => a.index - b.index).filter(p => p.extract);
+    if (!pages.length) return;
+    const top = pages[0], short = top.extract.split('\n')[0].split(/(?<=[a-z0-9)]{2}\.) /).slice(0, 3).join(' ');
+    return {
+      short, links: pages.map(p => ({ title: p.title, url: p.fullurl })),
+      // answer at once when the page is clearly the thing asked about
+      exact: /^(who|what|tell|search)/i.test(q) && top.title.toLowerCase().replace(/ \(.*/, '') === term.toLowerCase()
+    };
+  } catch {}
+}
+function pills(box, links) {
+  if (!links) return;
+  const d = document.createElement('div');
+  d.className = 'links';
+  for (const l of links) {
+    if (!String(l.url).startsWith('https://en.wikipedia.org/')) continue;
+    const a = document.createElement('a');
+    a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+    a.textContent = l.title + ' · wikipedia';
+    d.append(a);
+  }
+  box.append(d);
+}
 function bubble(m) {
   const d = document.createElement('div');
   d.className = 'm ' + m.role; d.textContent = m.content;
+  pills(d, m.links);
   $('msgs').append(d); $('log').scrollTop = $('log').scrollHeight;
   return d;
 }
@@ -257,21 +296,38 @@ $('form').onsubmit = async e => {
     o.className = 'orb-think'; t.textContent = label;
     box.replaceChildren(o, t);
   };
-  const show = t => { box.className = 'm assistant'; box.textContent = t; };
+  // reveal text smoothly, a few characters per frame
+  let target = '', shown = 0, frame;
+  const type = () => {
+    frame = 0;
+    if (id !== job) return; // stopped or replaced; render() redraws it later
+    const left = target.length - shown;
+    shown = matchMedia('(prefers-reduced-motion: reduce)').matches ? target.length : shown + Math.min(left, Math.max(2, Math.ceil(left / 12)));
+    box.textContent = target.slice(0, shown);
+    $('log').scrollTop = $('log').scrollHeight;
+    if (shown < target.length) frame = requestAnimationFrame(type);
+    else pills(box, reply.links);
+  };
+  const show = t => { box.className = 'm assistant'; target = t; if (!frame) type(); };
   think('Thinking');
   try {
     const blocked = guard(text) || quick(text);
     if (blocked) { reply.content = blocked; show(blocked); chat.messages.push(reply); }
     else {
-      let got; try { got = localStorage.getItem('q-got-' + mode) || localStorage.getItem('q-ready') === mode; } catch {}
-      if (!got) think('Setting up ' + NAMES[mode] + ' for the first time. Use Wi-Fi.');
+      const found = web ? await lookup(text) : null;
+      if (id !== job) return;
+      if (found?.exact) {
+        Object.assign(reply, { content: found.short, links: found.links });
+        chat.messages.push(reply); show(reply.content); idle(); save(); return;
+      }
+      if (found) reply.links = found.links;
       await load();
       if (id !== job) return;
       think('Thinking');
       const stream = await engine.chat.completions.create({
         stream: true, max_tokens: 900, temperature: 0.7, frequency_penalty: 0.4,
         ...(mode === 'swil' && { extra_body: { enable_thinking: false } }),
-        messages: [{ role: 'system', content: RULES + ($('custom').value && ' The user asks: ' + $('custom').value) }, ...chat.messages.slice(-9)]
+        messages: [{ role: 'system', content: RULES + ($('custom').value && ' The user asks: ' + $('custom').value) + (found ? ' Use this from Wikipedia if it helps: ' + found.short : '') }, ...chat.messages.filter(m => m !== reply).slice(-9).map(({ role, content }) => ({ role, content }))]
       });
       if (id !== job) engine.interruptGenerate();
       let raw = '';
@@ -279,7 +335,7 @@ $('form').onsubmit = async e => {
         if (id !== job) continue; // let the stopped reply finish quietly
         raw += part.choices[0]?.delta?.content || '';
         reply.content = raw.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trimStart();
-        if (reply.content) { show(reply.content); $('log').scrollTop = $('log').scrollHeight; }
+        if (reply.content) show(reply.content);
         if (reply.content && !chat.messages.includes(reply)) chat.messages.push(reply);
       }
       if (id === job && !reply.content) show('No reply. Please try again.');
@@ -301,7 +357,11 @@ $('del').onclick = () => {
   if (armed !== cur) { armed = cur; $('del').textContent = 'Press again to delete'; setTimeout(() => { armed = null; $('del').textContent = 'Delete chat'; }, 4000); return; }
   chats = chats.filter(c => c !== cur); armed = null; $('del').textContent = 'Delete chat'; fresh(); save();
 };
-$('menu').onclick = () => document.body.classList.toggle('open');
+$('menu').onclick = () => document.body.classList.toggle(matchMedia('(max-width:760px)').matches ? 'open' : 'hide');
+let web = true;
+try { web = localStorage.getItem('q-web') !== 'off'; } catch {}
+$('web').setAttribute('aria-pressed', web);
+$('web').onclick = () => { web = !web; $('web').setAttribute('aria-pressed', web); try { localStorage.setItem('q-web', web ? 'on' : 'off'); } catch {} };
 $('log').onclick = () => document.body.classList.remove('open');
 $('wipe').onclick = () => {
   stop();
@@ -344,7 +404,7 @@ const tab = name => document.querySelectorAll('[data-tab]').forEach(b => {
   $(b.dataset.tab).hidden = b.dataset.tab !== name;
 });
 document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => tab(b.dataset.tab));
-$('close').onclick = () => $('dlg').close();
+$('x').onclick = () => $('dlg').close();
 // start early for people who already downloaded it, or once they begin typing
 try { if (localStorage.getItem('q-ready') === mode) load().catch(() => {}); } catch {}
 $('input').addEventListener('input', () => load().catch(() => {}), { once: true });
