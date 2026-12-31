@@ -37,6 +37,11 @@ header{display:flex;gap:10px;align-items:center;min-height:54px;padding:8px 16px
 aside{transition:margin .32s cubic-bezier(.4,0,.2,1),transform .32s cubic-bezier(.4,0,.2,1),visibility .32s}
 body.hide aside{margin-left:-270px;visibility:hidden}
 #clock{font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap}
+#fb{height:fit-content;width:min(440px,calc(100% - 24px));padding:20px}
+#fbx{position:absolute;top:10px;right:10px;border:0;background:none;font-size:22px;line-height:1;padding:6px 10px}
+#why{width:100%;height:100px;margin:12px 0;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+#fb label{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px}
+#fbsend{background:var(--ink);color:var(--bg)}
 .acts{display:flex;gap:2px;margin-top:6px}
 .acts button{display:grid;place-items:center;width:32px;height:32px;padding:0;border:0;background:none;color:var(--soft)}
 .acts button:hover,.acts button[aria-pressed=true]{background:var(--hi);color:var(--ink)}
@@ -115,6 +120,10 @@ dialog::backdrop{background:#0008}
 <button id="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></form>
 <small>Quillomi is a small AI and can be wrong. Check important answers.</small>
 </main>
+<dialog id="fb" aria-labelledby="fbh"><button type="button" id="fbx" aria-label="Close">&times;</button><h2 id="fbh"></h2>
+<textarea id="why" maxlength="1000" aria-label="Your reason"></textarea>
+<label><input type="checkbox" id="fbchat"> Include my question and this reply</label>
+<button type="button" id="fbsend">Send feedback</button></dialog>
 <dialog id="dlg" aria-label="Settings"><button type="button" id="x" aria-label="Close settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="set">
 <nav><button class="flat" data-tab="general">General</button><button class="flat" data-tab="look">Appearance</button><button class="flat" data-tab="you">Your Quillomi</button><button class="flat" data-tab="privacy">Privacy</button><button class="flat" data-tab="terms">Terms</button></nav>
 <div class="pane">
@@ -124,11 +133,11 @@ dialog::backdrop{background:#0008}
 <div class="card line"><span>Chats on this device</span><button type="button" id="wipe">Delete all chats</button></div></section>
 <section id="look" hidden><h2>Appearance</h2><div class="card line"><span>Theme</span><div class="seg" id="theme" role="group" aria-label="Theme"><button type="button" data-t="system">System</button><button type="button" data-t="light">Light</button><button type="button" data-t="dark">Dark</button></div></div></section>
 <section id="you" hidden><h2>Your Quillomi</h2><div class="card"><label for="custom">Instructions for Quillomi</label><textarea id="custom" maxlength="300" placeholder="For example: keep answers short and simple"></textarea><p class="soft">Saved on this device and used in new replies.</p></div></section>
-<section id="privacy" hidden><h2>Privacy Policy</h2><div class="card"><p>Your messages are processed by an AI model on your own device and are not sent to us. Chats, settings and ratings are saved in this browser's local storage, not tied to your IP address, and we cannot see them. We set no cookies and use no ads or analytics. Delete chats at any time, or clear site data to remove everything. Anyone using this browser can read saved chats.</p><p>General questions are sent to Wikipedia to look up answers. The AI software and models download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p></div></section>
+<section id="privacy" hidden><h2>Privacy Policy</h2><div class="card"><p>Your messages are processed by an AI model on your own device and are not sent to us. Chats, settings and ratings are saved in this browser's local storage, not tied to your IP address, and we cannot see them unless you include them in feedback. We set no cookies and use no ads or analytics. Delete chats at any time, or clear site data to remove everything. Anyone using this browser can read saved chats.</p><p>General questions are sent to Wikipedia to look up answers. If you send feedback, your reason (and the question and reply, only if you tick the box) is emailed to the maker through Web3Forms. The AI software and models download from jsDelivr, Hugging Face and GitHub, and the font from Google Fonts. Those services and the site host (GitHub Pages) may log technical data such as your IP address.</p></div></section>
 <section id="terms" hidden><h2>Terms of Service</h2><div class="card"><p>Free to use, provided as is with no warranty. Answers may be false or harmful and are not medical, legal or financial advice. Safety filters are basic and can miss things. Do not use Quillomi to break the law or harm others. If you are under 18, use it with a parent or guardian's permission. To the extent the law allows, the maker is not liable for loss from using it.</p><p>Quill 1.2, Swil 2.5 and Aqua 2.6 are Quillomi's names for the open models SmolLM2 360M, Qwen3 0.6B and Qwen2.5 1.5B, used under the Apache 2.0 license.</p><p>No paid plan is on sale yet.</p><p class="soft">Last updated 31 December 2026.</p></div></section>
 </div></div></dialog>
 <script type="module">
-const RULES = 'You are Quillomi, a friendly and capable assistant. Answer the question directly, with useful detail. Do requests like letters, homework, maths, ideas and code. Decline only requests that are dangerous, illegal, sexual or hateful.';
+const RULES = 'You are Quillomi, a friendly and capable assistant. Answer the question directly. Give a full, detailed answer with examples unless asked to be short. Do requests like letters, homework, maths, ideas and code. Decline only requests that are dangerous, illegal, sexual or hateful.';
 function quick(t) {
   const q = t.trim().toLowerCase().replace(/[?!. ]+$/, '');
   if (/^(hi|hello|hey|hii+|namaste)$/.test(q)) return 'Hello! What can I help you with?';
@@ -184,7 +193,7 @@ async function lookup(t) {
   if (/\b(i|me|my|you|your)\b/i.test(said) || !/[a-z]{3}/i.test(said)) return;
   const term = said.replace(/^((is|are|was|were|do|does|did)\s+)?((a|an|the)\s+)?/i, '');
   try {
-    const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&gsrsearch=' + encodeURIComponent(term), { signal: AbortSignal.timeout(5000) });
+    const r = await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&prop=extracts%7Cinfo&exintro=1&explaintext=1&inprop=url&gsrsearch=' + encodeURIComponent(term), { signal: AbortSignal.timeout(2500) });
     const pages = Object.values((await r.json()).query.pages).sort((a, b) => a.index - b.index).filter(p => p.extract);
     if (!pages.length) return;
     const top = pages[0], short = top.extract.split('\n')[0].split(/(?<=[a-z0-9)]{2}\.) /).slice(0, 3).join(' ');
@@ -209,6 +218,32 @@ function pills(box, links) {
   box.append(d);
 }
 const ICONS = {copy:'M9 9h11v11H9zM15 9V4H4v11h5',share:'M12 15V4M8 8l4-4 4 4M5 14v6h14v-6',read:'M7 4l13 8-13 8z',like:'M7 10v10H4V10zM7 10l4-7c2 0 3 1 2.5 3L13 9h6c1 0 2 1 1.7 2.3l-1.5 7c-.3 1-1 1.7-2 1.7H7',dislike:'M7 14V4H4v10zM7 14l4 7c2 0 3-1 2.500-3L13 15h6c1 0 2-1 1.700-2.300l-1.500-7c-.3-1-1-1.700-2-1.700H7',retry:'M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5'};
+// Paste your Web3Forms access key between the quotes to receive feedback by email.
+// The key is safe to publish. Your email address is never written in this code.
+const FEEDBACK_KEY = '';
+let rated;
+function ask(m) {
+  rated = m;
+  $('fbh').textContent = m.vote === 'like' ? 'Why did you like it?' : 'Why did you dislike it?';
+  $('why').value = ''; $('fbchat').checked = false; $('fb').showModal();
+}
+async function sendFeedback() {
+  const i = cur.messages.indexOf(rated);
+  const body = {
+    access_key: FEEDBACK_KEY, subject: 'Quillomi ' + rated.vote,
+    message: ($('why').value.trim() || '(no reason given)') +
+      ($('fbchat').checked ? '\n\nQuestion: ' + (cur.messages[i - 1]?.content || '') + '\n\nReply: ' + rated.content : '')
+  };
+  $('fb').close();
+  let note = 'Saved on this device';
+  if (FEEDBACK_KEY) {
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+      note = (await r.json()).success ? 'Thanks, feedback sent' : 'Could not send feedback';
+    } catch { note = 'Could not send feedback'; }
+  }
+  $('status').textContent = note; setTimeout(() => $('status').textContent = '', 2000);
+}
 function actions(box, m) {
   const d = document.createElement('div');
   d.className = 'acts';
@@ -229,6 +264,7 @@ function actions(box, m) {
   });
   for (const [k, label] of [['like', 'Good reply'], ['dislike', 'Bad reply']]) add(k, label, () => {
     m.vote = m.vote === k ? null : k; save();
+    if (m.vote) ask(m);
     d.querySelectorAll('[aria-pressed]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === m.vote));
   });
   d.querySelectorAll('[data-a=like],[data-a=dislike]').forEach(b => b.setAttribute('aria-pressed', b.dataset.a === m.vote));
@@ -347,7 +383,7 @@ $('form').onsubmit = async e => {
     frame = 0;
     if (id !== job) return; // stopped or replaced; render() redraws it later
     const left = target.length - shown;
-    shown = matchMedia('(prefers-reduced-motion: reduce)').matches ? target.length : shown + Math.min(left, Math.max(2, Math.ceil(left / 12)));
+    shown = matchMedia('(prefers-reduced-motion: reduce)').matches ? target.length : shown + Math.min(left, Math.max(2, Math.ceil(left / 6)));
     box.textContent = target.slice(0, shown);
     $('log').scrollTop = $('log').scrollHeight;
     if (shown < target.length) frame = requestAnimationFrame(type);
@@ -360,6 +396,7 @@ $('form').onsubmit = async e => {
     const blocked = guard(text) || quick(text);
     if (blocked) { reply.content = blocked; show(blocked); chat.messages.push(reply); }
     else {
+      load().catch(() => {}); // load while looking up
       found = await lookup(text);
       if (id !== job) return;
       if (found?.exact) {
@@ -371,7 +408,7 @@ $('form').onsubmit = async e => {
       if (id !== job) return;
       think('Thinking');
       const stream = await engine.chat.completions.create({
-        stream: true, max_tokens: 900, temperature: 0.7, frequency_penalty: 0.4,
+        stream: true, max_tokens: 1400, temperature: 0.7, frequency_penalty: 0.4,
         ...(mode === 'swil' && { extra_body: { enable_thinking: false } }),
         messages: [{ role: 'system', content: RULES + ($('custom').value && ' The user asks: ' + $('custom').value) + (found ? ' Use this from Wikipedia if it helps: ' + found.short : '') }, ...chat.messages.filter(m => m !== reply).slice(-5).map(({ role, content }) => ({ role, content: content.slice(0, 1500) }))]
       });
@@ -412,6 +449,8 @@ $('del').onclick = () => {
 };
 $('menu').onclick = () => document.body.classList.toggle(matchMedia('(max-width:760px)').matches ? 'open' : 'hide');
 
+$('fbx').onclick = () => $('fb').close();
+$('fbsend').onclick = sendFeedback;
 $('log').onclick = () => document.body.classList.remove('open');
 $('wipe').onclick = () => {
   stop();
